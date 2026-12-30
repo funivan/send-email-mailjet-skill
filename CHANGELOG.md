@@ -7,6 +7,9 @@
 - Marketplace configuration for one-command installation in Claude Code.
 - CI tests on Linux and macOS with Python 3.9 and the latest Python 3.
 
+- `scripts/test-in-container.sh` and `compose.yaml` to run the tests locally.
+- A new commit in a pull request cancels the CI runs of earlier commits.
+
 ### Fixed
 - The script runs on Python 3.9.
 - The `.env` file is read as UTF-8, with or without a byte order mark.

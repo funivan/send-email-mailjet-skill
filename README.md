@@ -92,7 +92,34 @@ Files will be attached in the order of their numbering in all email sends, unles
 
 ## Development
 
-### Running tests locally
+### Running tests in containers
+
+You need Docker with Compose, for example Docker Desktop. Start Docker, then run from the repository root:
+
+```bash
+./scripts/test-in-container.sh
+```
+
+The script runs the tests in Linux containers with Python 3.9 and the latest Python 3. On macOS, it also runs them on the host with `/usr/bin/python3` and `python3.14`. To use other interpreters on the host, set `MACOS_PYTHONS`:
+
+```bash
+MACOS_PYTHONS="python3.12 python3.13" ./scripts/test-in-container.sh
+```
+
+To run one Linux version only:
+
+```bash
+docker compose run --rm py39
+docker compose run --rm latest
+```
+
+The containers get only the `skills/` and `tests/` folders, and have no network access.
+
+If Docker reports that `docker-credential-desktop` is not found, add `~/.docker/bin` to your `PATH`. The script does this for its own run.
+
+Windows cannot be tested this way.
+
+### Running tests on the host
 
 From the repository root:
 
