@@ -12,7 +12,7 @@ Skill for sending emails with attachments using Mailjet API.
 
 ### Gemini
 ```
-npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send-email-mailjet
+npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send-email-via-mailjet
 ```
 
 ### Manual installation
@@ -20,7 +20,7 @@ npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send
 ```shell
 git clone https://github.com/funivan/send-email-mailjet-skill/ --depth 1
 cd send-email-mailjet-skill
-cp -r skill/send-email-mailjet ~/.gemini/skills/
+cp -r skills/send-email-via-mailjet ~/.gemini/skills/
 ```
 
 ### Claude Code
@@ -32,7 +32,7 @@ Add the marketplace and install the plugin:
 /plugin install send-email-mailjet@send-email-mailjet-marketplace
 ```
 
-After installation, Claude will automatically detect when you want to send an email and use the skill. You can also invoke it directly with `/send-email-mailjet:send-email`.
+After installation, Claude will automatically detect when you want to send an email and use the skill. You can also invoke it directly with `/send-email-mailjet:send-email-via-mailjet`.
 
 ### Codex
 
@@ -101,7 +101,7 @@ From the repository root:
 python -m unittest discover -s tests -p "test_*.py" -v
 
 # Run with coverage (install coverage first: pip install coverage)
-coverage run --source=skill/send-email-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
+coverage run --source=skills/send-email-via-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
 coverage report
 ```
 

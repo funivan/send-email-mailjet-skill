@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- Claude Code plugin support via `.claude-plugin/` manifests and `skills/send-email/SKILL.md`.
+- Claude Code plugin support via `.claude-plugin/` manifests and `skills/send-email-via-mailjet/SKILL.md`.
 - Marketplace configuration for one-command installation in Claude Code.
 - CI tests on Linux, macOS, and Windows with Python 3.9 and the latest Python 3.
 
@@ -13,6 +13,7 @@
 - Characters that the console cannot show no longer stop the script.
 
 ### Changed
+- **Breaking:** the two skills are merged into one, `send-email-via-mailjet`, in `skills/send-email-via-mailjet/`.
 - **Breaking:** `MJ_APIKEY_PUBLIC` is renamed to `MJ_API_KEY`, and `MJ_APIKEY_PRIVATE` is renamed to `MJ_SECRET_KEY`.
 - **Breaking:** Environment variables renamed from `MAIL_*` to `MJ_*` prefix for consistency:
   - `MAIL_FROM` → `MJ_FROM`

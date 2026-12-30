@@ -1,11 +1,11 @@
 ---
-name: send-email-mailjet
-description: Helps users send emails with attachments when they say "send this file via email", "email this to someone", "send email", or need to deliver generated content by email.
+name: send-email-via-mailjet
+description: Send emails with attachments via Mailjet. Use when the user says "send email", "email this to someone", "send this file via email", or needs to deliver content by email.
 compatibility:
   - Python 3.9 or newer
 ---
 
-# Send Email (Mailjet)
+# Send Email via Mailjet
 
 This skill enables you to send emails with optional file attachments using the Mailjet API. Perfect for sharing documents, automating notifications, and delivering generated content.
 
@@ -21,6 +21,8 @@ Use this skill when the user:
 - Needs to automate email delivery as part of a workflow
 
 ## Quick Start
+
+Run the script from the project root, so that it finds the `.env` file. In the commands, `<skill-dir>` is the folder that contains this `SKILL.md` file. Replace it with the full path.
 
 The script needs Python 3.9 or newer and no external packages. The examples use `python3`. On Windows, use `py -3` or `python` instead.
 
@@ -48,7 +50,7 @@ MJ_FILES_2=path/to/attachment2.png
 ### Usage with all parameters
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --from sender@example.com \
   --to recipient@example.com \
   --subject "Hello" \
@@ -76,7 +78,7 @@ python3 scripts/send.py \
 Send a complete email with all fields specified:
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --from sender@company.com \
   --to recipient@example.com \
   --subject "Project Update" \
@@ -88,7 +90,7 @@ python3 scripts/send.py \
 Using defaults from environment variable for sender and recipient:
 
 ```bash
-python3 scripts/send.py --subject "Weekly Report" --body "Please find this week's summary attached."
+python3 <skill-dir>/scripts/send.py --subject "Weekly Report" --body "Please find this week's summary attached."
 ```
 
 ### Example 3: Send Email with To and Subject
@@ -96,7 +98,7 @@ python3 scripts/send.py --subject "Weekly Report" --body "Please find this week'
 Override recipient and subject while using default body:
 
 ```bash
-python3 scripts/send.py --to colleague@example.com --subject "Meeting Notes"
+python3 <skill-dir>/scripts/send.py --to colleague@example.com --subject "Meeting Notes"
 ```
 
 ### Example 4: Send File to Specific Recipient
@@ -104,7 +106,7 @@ python3 scripts/send.py --to colleague@example.com --subject "Meeting Notes"
 Send a single file to a recipient:
 
 ```bash
-python3 scripts/send.py --to test@example.com --subject "Document for Review" --files path/to/file.md
+python3 <skill-dir>/scripts/send.py --to test@example.com --subject "Document for Review" --files path/to/file.md
 ```
 
 **Natural language equivalent:** "send file @path/to/file.md to test@example.com"
@@ -114,7 +116,7 @@ python3 scripts/send.py --to test@example.com --subject "Document for Review" --
 Share several documents in one email:
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --from sender@gmail.com \
   --to recipient@example.com \
   --subject "Project Documents" \
@@ -127,7 +129,7 @@ python3 scripts/send.py \
 Using comprehensive environment variable defaults, only override the recipient:
 
 ```bash
-python3 scripts/send.py --to different@example.com
+python3 <skill-dir>/scripts/send.py --to different@example.com
 ```
 
 ### Example 7: Send Generated Report
@@ -135,7 +137,7 @@ python3 scripts/send.py --to different@example.com
 After generating a PDF report, send it to a client:
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --to client@company.com \
   --subject "Your Monthly Report is Ready" \
   --body "Thank you for your patience. Please find your generated report attached." \
@@ -147,7 +149,7 @@ python3 scripts/send.py \
 Share data analysis results with your team:
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --from analyst@company.com \
   --to team@company.com \
   --subject "Q4 Data Analysis Results" \
@@ -160,12 +162,18 @@ python3 scripts/send.py \
 Use a different environment configuration file:
 
 ```bash
-python3 scripts/send.py \
+python3 <skill-dir>/scripts/send.py \
   --env .env.production \
   --to user@example.com \
   --subject "Production Notification" \
   --body "This email was sent using production credentials."
 ```
+
+## Before and After Sending
+
+- Confirm the recipient and subject with the user before you send
+- Pass only the flags that the user specified, so that the environment defaults apply to the others
+- Report the API response to the user after you send
 
 ## Best Practices
 

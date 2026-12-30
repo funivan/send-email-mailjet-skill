@@ -28,7 +28,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          coverage run --source=skill/send-email-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
+          coverage run --source=skills/send-email-via-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Show coverage report
         run: coverage report

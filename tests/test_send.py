@@ -10,7 +10,7 @@ import urllib.request
 from unittest import mock
 
 parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-skill_dir = os.path.join(parent_dir, 'skill', 'send-email-mailjet', 'scripts')
+skill_dir = os.path.join(parent_dir, 'skills', 'send-email-via-mailjet', 'scripts')
 sys.path.insert(1, skill_dir)
 import send
 from http_echo_server import (
