@@ -1,6 +1,6 @@
 {
   "name": "send-email-mailjet",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Send emails with attachments via Mailjet API",
   "author": {
     "name": "Ivan Shcherbak"
