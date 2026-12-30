@@ -10,7 +10,7 @@ import urllib.request
 from unittest import mock
 
 parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-skill_dir = os.path.join(parent_dir, 'skill', 'send-email-mailjet', 'scripts')
+skill_dir = os.path.join(parent_dir, 'skills', 'send-email-via-mailjet', 'scripts')
 sys.path.insert(1, skill_dir)
 import send
 from http_echo_server import (
@@ -94,6 +94,20 @@ class TestLoadEnvFile(unittest.TestCase):
         try:
             send.load_env_file(env_path)
             self.assertEqual(os.environ.get('TEST_VAR'), 'original')
+        finally:
+            os.unlink(env_path)
+
+    def test_load_utf8_env_file_with_bom(self):
+        """Test UTF-8 values in a file with a byte order mark."""
+        with tempfile.NamedTemporaryFile(
+            mode='w', suffix='.env', delete=False, encoding='utf-8-sig'
+        ) as f:
+            f.write('TEST_VAR=Zażółć ✓\n')
+            env_path = f.name
+
+        try:
+            send.load_env_file(env_path)
+            self.assertEqual(os.environ.get('TEST_VAR'), 'Zażółć ✓')
         finally:
             os.unlink(env_path)
 
@@ -289,17 +303,17 @@ class TestSendEmail(unittest.TestCase):
 
     def setUp(self):
         """Set up test environment."""
-        os.environ['MJ_APIKEY_PUBLIC'] = 'test_public_key'
-        os.environ['MJ_APIKEY_PRIVATE'] = 'test_private_key'
+        os.environ['MJ_API_KEY'] = 'test_public_key'
+        os.environ['MJ_SECRET_KEY'] = 'test_private_key'
 
     def tearDown(self):
         """Clean up environment."""
-        os.environ.pop('MJ_APIKEY_PUBLIC', None)
-        os.environ.pop('MJ_APIKEY_PRIVATE', None)
+        os.environ.pop('MJ_API_KEY', None)
+        os.environ.pop('MJ_SECRET_KEY', None)
 
     def test_missing_api_keys(self):
         """Test that missing API keys cause exit."""
-        os.environ.pop('MJ_APIKEY_PUBLIC', None)
+        os.environ.pop('MJ_API_KEY', None)
 
         with self.assertRaises(SystemExit) as cm:
             send.send_email(
@@ -395,13 +409,13 @@ class TestSendEmailWithEchoServer(unittest.TestCase):
         API_URL = None
 
     def setUp(self):
-        os.environ["MJ_APIKEY_PUBLIC"] = "test_public"
-        os.environ["MJ_APIKEY_PRIVATE"] = "test_private"
+        os.environ["MJ_API_KEY"] = "test_public"
+        os.environ["MJ_SECRET_KEY"] = "test_private"
         clear_captured_request()
 
     def tearDown(self):
-        os.environ.pop("MJ_APIKEY_PUBLIC", None)
-        os.environ.pop("MJ_APIKEY_PRIVATE", None)
+        os.environ.pop("MJ_API_KEY", None)
+        os.environ.pop("MJ_SECRET_KEY", None)
 
     def _get_last_request(self):
         """Fetch last captured request from echo server as dict."""
@@ -480,8 +494,8 @@ class TestMainIntegration(unittest.TestCase):
     def setUp(self):
         """Set up test environment."""
         self.env_vars = {
-            'MJ_APIKEY_PUBLIC': 'test_public',
-            'MJ_APIKEY_PRIVATE': 'test_private',
+            'MJ_API_KEY': 'test_public',
+            'MJ_SECRET_KEY': 'test_private',
             'MJ_FROM': 'default@example.com',
             'MJ_TO': 'recipient@example.com',
         }

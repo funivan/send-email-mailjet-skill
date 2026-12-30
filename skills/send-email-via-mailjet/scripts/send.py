@@ -8,10 +8,11 @@ import mimetypes
 import urllib.request
 import urllib.parse
 import urllib.error
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Union
 
 
 MAILJET_API_URL = 'https://api.mailjet.com/v3.1/send'
+MAILJET_API_KEYS_URL = 'https://app.mailjet.com/account/apikeys'
 
 # Register additional MIME types not in the standard library
 mimetypes.add_type('text/markdown', '.md')
@@ -23,7 +24,7 @@ def load_env_file(env_path: str = '.env') -> None:
     """Load environment variables from a .env file."""
     if not os.path.exists(env_path):
         return
-    with open(env_path, 'r') as f:
+    with open(env_path, 'r', encoding='utf-8-sig') as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith('#'):
@@ -90,18 +91,21 @@ def create_attachment(file_path: str) -> dict:
 
 def send_email(
     from_email: str,
-    to_emails: Sequence[str] | str,
+    to_emails: Union[Sequence[str], str],
     subject: str,
     body: str,
     files: Optional[List[str]] = None
 ) -> None:
     """Send an email with optional attachments using Mailjet API."""
     # Get API keys from environment variables
-    mj_apikey_public = os.environ.get('MJ_APIKEY_PUBLIC')
-    mj_apikey_private = os.environ.get('MJ_APIKEY_PRIVATE')
+    mj_apikey_public = os.environ.get('MJ_API_KEY')
+    mj_apikey_private = os.environ.get('MJ_SECRET_KEY')
 
     if not mj_apikey_public or not mj_apikey_private:
-        print("Error: MJ_APIKEY_PUBLIC and MJ_APIKEY_PRIVATE environment variables must be set")
+        print(
+            "Error: MJ_API_KEY and MJ_SECRET_KEY "
+            f"environment variables must be set. Generate keys at {MAILJET_API_KEYS_URL}"
+        )
         sys.exit(1)
 
     # Normalize recipients and send separate emails to each one.
@@ -164,8 +168,9 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog='''
 Environment variables (can be set in .env file):
-  MJ_APIKEY_PUBLIC   Mailjet public API key (required)
-  MJ_APIKEY_PRIVATE  Mailjet private API key (required)
+  MJ_API_KEY         Mailjet public API key (required)
+  MJ_SECRET_KEY      Mailjet private API key (required)
+                     Generate keys at https://app.mailjet.com/account/apikeys
   MJ_FROM          Default sender email
   MJ_TO            Default recipient email (comma-separated for multiple recipients)
   MJ_SUBJECT       Default email subject (default: Hello)
@@ -220,6 +225,10 @@ Examples:
 
 def main() -> None:
     """Main entry point."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='backslashreplace')
+
     args = parse_args()
 
     # Load environment variables from .env file

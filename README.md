@@ -3,11 +3,16 @@
 Skill for sending emails with attachments using Mailjet API.
 
 
+## Requirements
+
+- Python 3.9 or newer, with no external packages
+- Linux, macOS, or Windows (Windows is not tested in CI)
+
 ## Installation
 
 ### Gemini
 ```
-npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send-email-mailjet
+npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send-email-via-mailjet
 ```
 
 ### Manual installation
@@ -15,7 +20,7 @@ npx skills add https://github.com/funivan/send-email-mailjet-skill/ --skill send
 ```shell
 git clone https://github.com/funivan/send-email-mailjet-skill/ --depth 1
 cd send-email-mailjet-skill
-cp -r skill/send-email-mailjet ~/.gemini/skills/
+cp -r skills/send-email-via-mailjet ~/.gemini/skills/
 ```
 
 ### Claude Code
@@ -27,7 +32,7 @@ Add the marketplace and install the plugin:
 /plugin install send-email-mailjet@send-email-mailjet-marketplace
 ```
 
-After installation, Claude will automatically detect when you want to send an email and use the skill. You can also invoke it directly with `/send-email-mailjet:send-email`.
+After installation, Claude will automatically detect when you want to send an email and use the skill. You can also invoke it directly with `/send-email-mailjet:send-email-via-mailjet`.
 
 ### Codex
 
@@ -45,14 +50,14 @@ After installation, Codex will detect requests to send emails or attachments and
 Mailjet is a reliable email delivery service with a REST API. 
 This skill uses Mailjet to send transactional emails with attachments programmatically.
 
-Go to [Mailjet](https://app.mailjet.com/dashboard) and obtain your API keys.
+To generate your API keys, sign in to Mailjet and follow the instructions on the [API Key Management](https://app.mailjet.com/account/apikeys) page.
 
 You can set all env variables in the system environment or create a `.env` file in the project root with the following variables:
 
 ```bash
 # required for Mailjet API authentication
-MJ_APIKEY_PUBLIC=your_public_key
-MJ_APIKEY_PRIVATE=your_private_key
+MJ_API_KEY=your_public_key
+MJ_SECRET_KEY=your_private_key
 ```
 Now you can call the skill with parameters like sender, recipient, subject, body, and attachments.
 
@@ -87,7 +92,34 @@ Files will be attached in the order of their numbering in all email sends, unles
 
 ## Development
 
-### Running tests locally
+### Running tests in containers
+
+You need Docker with Compose, for example Docker Desktop. Start Docker, then run from the repository root:
+
+```bash
+./scripts/test-in-container.sh
+```
+
+The script runs the tests in Linux containers with Python 3.9 and the latest Python 3. On macOS, it also runs them on the host with `/usr/bin/python3` and `python3.14`. To use other interpreters on the host, set `MACOS_PYTHONS`:
+
+```bash
+MACOS_PYTHONS="python3.12 python3.13" ./scripts/test-in-container.sh
+```
+
+To run one Linux version only:
+
+```bash
+docker compose run --rm py39
+docker compose run --rm latest
+```
+
+The containers get only the `skills/` and `tests/` folders, and have no network access.
+
+If Docker reports that `docker-credential-desktop` is not found, add `~/.docker/bin` to your `PATH`. The script does this for its own run.
+
+Windows cannot be tested this way.
+
+### Running tests on the host
 
 From the repository root:
 
@@ -96,7 +128,7 @@ From the repository root:
 python -m unittest discover -s tests -p "test_*.py" -v
 
 # Run with coverage (install coverage first: pip install coverage)
-coverage run --source=skill/send-email-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
+coverage run --source=skills/send-email-via-mailjet/scripts -m unittest discover -s tests -p "test_*.py" -v
 coverage report
 ```
 

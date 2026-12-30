@@ -1,0 +1,16 @@
+x-test: &test
+  working_dir: /app
+  volumes:
+    - ./skills:/app/skills:ro
+    - ./tests:/app/tests:ro
+  network_mode: none
+  command: python -B -m unittest discover -s tests -p "test_*.py" -v
+
+services:
+  py39:
+    <<: *test
+    image: python:3.9-slim
+  latest:
+    <<: *test
+    image: python:3-slim
+    pull_policy: always
