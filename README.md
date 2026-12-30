@@ -50,7 +50,7 @@ After installation, Codex will detect requests to send emails or attachments and
 Mailjet is a reliable email delivery service with a REST API. 
 This skill uses Mailjet to send transactional emails with attachments programmatically.
 
-Go to [Mailjet](https://app.mailjet.com/dashboard) and obtain your API keys.
+To generate your API keys, sign in to Mailjet and follow the instructions on the [API Key Management](https://app.mailjet.com/account/apikeys) page.
 
 You can set all env variables in the system environment or create a `.env` file in the project root with the following variables:
 
@@ -59,6 +59,8 @@ You can set all env variables in the system environment or create a `.env` file 
 MJ_APIKEY_PUBLIC=your_public_key
 MJ_APIKEY_PRIVATE=your_private_key
 ```
+
+You can also use the names `MJ_API_KEY` (public key) and `MJ_SECRET_KEY` (private key). If both names are set, `MJ_APIKEY_PUBLIC` and `MJ_APIKEY_PRIVATE` have priority.
 Now you can call the skill with parameters like sender, recipient, subject, body, and attachments.
 
 > [!TIP]

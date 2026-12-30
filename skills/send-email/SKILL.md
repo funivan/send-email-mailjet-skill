@@ -47,7 +47,7 @@ python3 <plugin root>/skill/send-email-mailjet/scripts/send.py \
 
 The script reads these from the environment or a `.env` file:
 
-- `MJ_APIKEY_PUBLIC` / `MJ_APIKEY_PRIVATE` — Mailjet API credentials (required)
+- `MJ_APIKEY_PUBLIC` / `MJ_APIKEY_PRIVATE` — Mailjet API credentials (required). `MJ_API_KEY` / `MJ_SECRET_KEY` also work. Generate keys at https://app.mailjet.com/account/apikeys
 - `MJ_FROM` — default sender email
 - `MJ_TO` — default recipient email(s), comma-separated for multiple recipients
 - `MJ_SUBJECT` — default subject (fallback: "Hello")

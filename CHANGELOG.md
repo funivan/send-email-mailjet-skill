@@ -5,6 +5,7 @@
 ### Added
 - Claude Code plugin support via `.claude-plugin/` manifests and `skills/send-email/SKILL.md`.
 - Marketplace configuration for one-command installation in Claude Code.
+- `MJ_API_KEY` and `MJ_SECRET_KEY` as alternative names for the API key variables.
 - CI tests on Linux, macOS, and Windows with Python 3.9 to 3.13.
 
 ### Fixed
