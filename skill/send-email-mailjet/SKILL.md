@@ -2,7 +2,7 @@
 name: send-email-mailjet
 description: Helps users send emails with attachments when they say "send this file via email", "email this to someone", "send email", or need to deliver generated content by email.
 compatibility:
-  - python3
+  - Python 3.9 or newer
 ---
 
 # Send Email (Mailjet)
@@ -21,6 +21,8 @@ Use this skill when the user:
 - Needs to automate email delivery as part of a workflow
 
 ## Quick Start
+
+The script needs Python 3.9 or newer and no external packages. The examples use `python3`. On Windows, use `py -3` or `python` instead.
 
 ### Prerequisites
 

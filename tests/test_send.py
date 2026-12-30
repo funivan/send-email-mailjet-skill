@@ -97,6 +97,20 @@ class TestLoadEnvFile(unittest.TestCase):
         finally:
             os.unlink(env_path)
 
+    def test_load_utf8_env_file_with_bom(self):
+        """Test UTF-8 values in a file with a byte order mark."""
+        with tempfile.NamedTemporaryFile(
+            mode='w', suffix='.env', delete=False, encoding='utf-8-sig'
+        ) as f:
+            f.write('TEST_VAR=Zażółć ✓\n')
+            env_path = f.name
+
+        try:
+            send.load_env_file(env_path)
+            self.assertEqual(os.environ.get('TEST_VAR'), 'Zażółć ✓')
+        finally:
+            os.unlink(env_path)
+
     def test_nonexistent_file(self):
         """Test that nonexistent file is handled gracefully."""
         # Should not raise an exception

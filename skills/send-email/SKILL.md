@@ -19,6 +19,8 @@ Only include flags for values explicitly provided by the user. Omit flags that w
 
 Run the command for the current host with only the flags the user specified.
 
+The script needs Python 3.9 or newer. The examples use `python3` and Bash line continuation. On Windows, use `py -3` or `python`, and write the command on one line.
+
 For Claude Code plugins, use:
 
 ```bash

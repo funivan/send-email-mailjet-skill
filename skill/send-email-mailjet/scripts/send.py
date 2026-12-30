@@ -8,7 +8,7 @@ import mimetypes
 import urllib.request
 import urllib.parse
 import urllib.error
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Union
 
 
 MAILJET_API_URL = 'https://api.mailjet.com/v3.1/send'
@@ -23,7 +23,7 @@ def load_env_file(env_path: str = '.env') -> None:
     """Load environment variables from a .env file."""
     if not os.path.exists(env_path):
         return
-    with open(env_path, 'r') as f:
+    with open(env_path, 'r', encoding='utf-8-sig') as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith('#'):
@@ -90,7 +90,7 @@ def create_attachment(file_path: str) -> dict:
 
 def send_email(
     from_email: str,
-    to_emails: Sequence[str] | str,
+    to_emails: Union[Sequence[str], str],
     subject: str,
     body: str,
     files: Optional[List[str]] = None
@@ -220,6 +220,10 @@ Examples:
 
 def main() -> None:
     """Main entry point."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='backslashreplace')
+
     args = parse_args()
 
     # Load environment variables from .env file
