@@ -6,7 +6,7 @@ Skill for sending emails with attachments using Mailjet API.
 ## Requirements
 
 - Python 3.9 or newer, with no external packages
-- Linux, macOS, or Windows
+- Linux, macOS, or Windows (Windows is not tested in CI)
 
 ## Installation
 

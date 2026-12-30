@@ -5,7 +5,7 @@
 ### Added
 - Claude Code plugin support via `.claude-plugin/` manifests and `skills/send-email-via-mailjet/SKILL.md`.
 - Marketplace configuration for one-command installation in Claude Code.
-- CI tests on Linux, macOS, and Windows with Python 3.9 and the latest Python 3.
+- CI tests on Linux and macOS with Python 3.9 and the latest Python 3.
 
 ### Fixed
 - The script runs on Python 3.9.
