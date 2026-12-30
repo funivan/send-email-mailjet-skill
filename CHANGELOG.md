@@ -5,7 +5,6 @@
 ### Added
 - Claude Code plugin support via `.claude-plugin/` manifests and `skills/send-email/SKILL.md`.
 - Marketplace configuration for one-command installation in Claude Code.
-- `MJ_API_KEY` and `MJ_SECRET_KEY` as alternative names for the API key variables.
 - CI tests on Linux, macOS, and Windows with Python 3.9 and the latest Python 3.
 
 ### Fixed
@@ -14,6 +13,7 @@
 - Characters that the console cannot show no longer stop the script.
 
 ### Changed
+- **Breaking:** `MJ_APIKEY_PUBLIC` is renamed to `MJ_API_KEY`, and `MJ_APIKEY_PRIVATE` is renamed to `MJ_SECRET_KEY`.
 - **Breaking:** Environment variables renamed from `MAIL_*` to `MJ_*` prefix for consistency:
   - `MAIL_FROM` → `MJ_FROM`
   - `MAIL_TO` → `MJ_TO`
@@ -24,4 +24,4 @@
 - Claude plugin version bumped to `1.0.1`.
 
 ### Migration
-If you have an existing `.env` file, rename your variables from `MAIL_*` to `MJ_*`.
+If you have an existing `.env` file, rename your variables from `MAIL_*` to `MJ_*`. Then rename `MJ_APIKEY_PUBLIC` to `MJ_API_KEY` and `MJ_APIKEY_PRIVATE` to `MJ_SECRET_KEY`.

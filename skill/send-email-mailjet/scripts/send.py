@@ -98,12 +98,12 @@ def send_email(
 ) -> None:
     """Send an email with optional attachments using Mailjet API."""
     # Get API keys from environment variables
-    mj_apikey_public = os.environ.get('MJ_APIKEY_PUBLIC') or os.environ.get('MJ_API_KEY')
-    mj_apikey_private = os.environ.get('MJ_APIKEY_PRIVATE') or os.environ.get('MJ_SECRET_KEY')
+    mj_apikey_public = os.environ.get('MJ_API_KEY')
+    mj_apikey_private = os.environ.get('MJ_SECRET_KEY')
 
     if not mj_apikey_public or not mj_apikey_private:
         print(
-            "Error: MJ_APIKEY_PUBLIC (or MJ_API_KEY) and MJ_APIKEY_PRIVATE (or MJ_SECRET_KEY) "
+            "Error: MJ_API_KEY and MJ_SECRET_KEY "
             f"environment variables must be set. Generate keys at {MAILJET_API_KEYS_URL}"
         )
         sys.exit(1)
@@ -168,10 +168,8 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog='''
 Environment variables (can be set in .env file):
-  MJ_APIKEY_PUBLIC   Mailjet public API key (required)
-  MJ_APIKEY_PRIVATE  Mailjet private API key (required)
-  MJ_API_KEY         Alternative name for MJ_APIKEY_PUBLIC
-  MJ_SECRET_KEY      Alternative name for MJ_APIKEY_PRIVATE
+  MJ_API_KEY         Mailjet public API key (required)
+  MJ_SECRET_KEY      Mailjet private API key (required)
                      Generate keys at https://app.mailjet.com/account/apikeys
   MJ_FROM          Default sender email
   MJ_TO            Default recipient email (comma-separated for multiple recipients)

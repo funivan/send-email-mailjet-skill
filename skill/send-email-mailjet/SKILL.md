@@ -28,11 +28,11 @@ The script needs Python 3.9 or newer and no external packages. The examples use 
 
 1. Set up Mailjet API credentials in your system env or in `.env` file:
 ```bash
-MJ_APIKEY_PUBLIC=your_public_key
-MJ_APIKEY_PRIVATE=your_private_key
+MJ_API_KEY=your_public_key
+MJ_SECRET_KEY=your_private_key
 ```
 
-The names `MJ_API_KEY` and `MJ_SECRET_KEY` also work. To generate keys, go to https://app.mailjet.com/account/apikeys.
+To generate keys, go to https://app.mailjet.com/account/apikeys.
 
 2. Optionally configure default values:
 ```bash

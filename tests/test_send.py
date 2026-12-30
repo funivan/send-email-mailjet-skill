@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Tests for send.py email module."""
-import base64
 import json
 import os
 import shutil
@@ -304,39 +303,26 @@ class TestSendEmail(unittest.TestCase):
 
     def setUp(self):
         """Set up test environment."""
-        os.environ['MJ_APIKEY_PUBLIC'] = 'test_public_key'
-        os.environ['MJ_APIKEY_PRIVATE'] = 'test_private_key'
+        os.environ['MJ_API_KEY'] = 'test_public_key'
+        os.environ['MJ_SECRET_KEY'] = 'test_private_key'
 
     def tearDown(self):
         """Clean up environment."""
-        os.environ.pop('MJ_APIKEY_PUBLIC', None)
-        os.environ.pop('MJ_APIKEY_PRIVATE', None)
+        os.environ.pop('MJ_API_KEY', None)
+        os.environ.pop('MJ_SECRET_KEY', None)
 
     def test_missing_api_keys(self):
         """Test that missing API keys cause exit."""
-        os.environ.pop('MJ_APIKEY_PUBLIC', None)
+        os.environ.pop('MJ_API_KEY', None)
 
-        with mock.patch.dict(os.environ):
-            os.environ.pop('MJ_API_KEY', None)
-            with self.assertRaises(SystemExit) as cm:
-                send.send_email(
-                    from_email='sender@example.com',
-                    to_emails=['recipient@example.com'],
-                    subject='Test',
-                    body='Test body'
-                )
-            self.assertEqual(cm.exception.code, 1)
-
-    @mock.patch('urllib.request.urlopen')
-    def test_alternative_api_key_names(self, mock_urlopen):
-        """Test that MJ_API_KEY and MJ_SECRET_KEY are accepted."""
-        env = {'MJ_API_KEY': 'alt_public', 'MJ_SECRET_KEY': 'alt_private'}
-        with mock.patch.dict(os.environ, env, clear=True):
-            send.send_email('a@example.com', ['b@example.com'], 'Test', 'Body')
-
-        request = mock_urlopen.call_args[0][0]
-        expected = base64.b64encode(b'alt_public:alt_private').decode('ascii')
-        self.assertEqual(request.get_header('Authorization'), f'Basic {expected}')
+        with self.assertRaises(SystemExit) as cm:
+            send.send_email(
+                from_email='sender@example.com',
+                to_emails=['recipient@example.com'],
+                subject='Test',
+                body='Test body'
+            )
+        self.assertEqual(cm.exception.code, 1)
 
     @mock.patch('urllib.request.urlopen')
     def test_successful_send(self, mock_urlopen):
@@ -423,13 +409,13 @@ class TestSendEmailWithEchoServer(unittest.TestCase):
         API_URL = None
 
     def setUp(self):
-        os.environ["MJ_APIKEY_PUBLIC"] = "test_public"
-        os.environ["MJ_APIKEY_PRIVATE"] = "test_private"
+        os.environ["MJ_API_KEY"] = "test_public"
+        os.environ["MJ_SECRET_KEY"] = "test_private"
         clear_captured_request()
 
     def tearDown(self):
-        os.environ.pop("MJ_APIKEY_PUBLIC", None)
-        os.environ.pop("MJ_APIKEY_PRIVATE", None)
+        os.environ.pop("MJ_API_KEY", None)
+        os.environ.pop("MJ_SECRET_KEY", None)
 
     def _get_last_request(self):
         """Fetch last captured request from echo server as dict."""
@@ -508,8 +494,8 @@ class TestMainIntegration(unittest.TestCase):
     def setUp(self):
         """Set up test environment."""
         self.env_vars = {
-            'MJ_APIKEY_PUBLIC': 'test_public',
-            'MJ_APIKEY_PRIVATE': 'test_private',
+            'MJ_API_KEY': 'test_public',
+            'MJ_SECRET_KEY': 'test_private',
             'MJ_FROM': 'default@example.com',
             'MJ_TO': 'recipient@example.com',
         }

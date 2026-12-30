@@ -56,11 +56,9 @@ You can set all env variables in the system environment or create a `.env` file 
 
 ```bash
 # required for Mailjet API authentication
-MJ_APIKEY_PUBLIC=your_public_key
-MJ_APIKEY_PRIVATE=your_private_key
+MJ_API_KEY=your_public_key
+MJ_SECRET_KEY=your_private_key
 ```
-
-You can also use the names `MJ_API_KEY` (public key) and `MJ_SECRET_KEY` (private key). If both names are set, `MJ_APIKEY_PUBLIC` and `MJ_APIKEY_PRIVATE` have priority.
 Now you can call the skill with parameters like sender, recipient, subject, body, and attachments.
 
 > [!TIP]
