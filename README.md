@@ -76,6 +76,10 @@ And specify just body in prompt:
 > Send email with body "This is a test email"
 
 
+### Attachment names
+
+An attachment keeps the name of the file, including spaces and non-Latin letters.
+
 ### Attaching files defined in env
 
 You can pre-configure file attachments using sequential `MJ_FILES_N` variables:
@@ -89,6 +93,22 @@ MJ_FILES_3=/path/to/file3.txt
 **Important:** Gaps in numbering stop the sequence. If `MJ_FILES_2` is missing, only `MJ_FILES_1` will be used.
 
 Files will be attached in the order of their numbering in all email sends, unless overridden by command-line arguments.
+
+### Setting the MIME type
+
+The MIME type comes from the file extension. To set a different type, add `##type/subtype` to the file path, on the command line or in `MJ_FILES_N`:
+
+```bash
+MJ_FILES_1=/path/to/book.epub##application/epub
+```
+
+The attachment name does not include the suffix.
+
+On the command line, quote a path that has spaces:
+
+```bash
+python3 skills/send-email-via-mailjet/scripts/send.py --files "/path/to/My book.epub##application/epub"
+```
 
 ## Development
 

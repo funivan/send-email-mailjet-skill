@@ -178,7 +178,7 @@ class TestGetContentType(unittest.TestCase):
         test_cases = [
             ('document.md', 'text/markdown'),
             ('document.txt', 'text/plain'),
-            ('book.epub', 'application/epub'),
+            ('book.epub', 'application/epub+zip'),
             ('book.fb2', 'application/x-fictionbook+xml'),
             ('document.pdf', 'application/pdf'),
             ('page.html', 'text/html'),
@@ -194,7 +194,7 @@ class TestGetContentType(unittest.TestCase):
     def test_case_insensitive(self):
         """Test that extension matching is case-insensitive."""
         self.assertEqual(send.get_content_type('file.PDF'), 'application/pdf')
-        self.assertEqual(send.get_content_type('file.EPUB'), 'application/epub')
+        self.assertEqual(send.get_content_type('file.EPUB'), 'application/epub+zip')
 
     def test_unknown_extension_returns_octet_stream(self):
         """Test that unknown extension returns application/octet-stream."""
@@ -218,26 +218,50 @@ class TestCreateAttachment(unittest.TestCase):
 
             self.assertEqual(attachment['ContentType'], 'text/plain')
             self.assertTrue(attachment['Filename'].endswith('.txt'))
-            self.assertEqual(attachment['ContentID'], attachment['Filename'])
+            self.assertNotIn('ContentID', attachment)
             # Base64 encoded 'Test content'
             self.assertIn('Base64Content', attachment)
         finally:
             os.unlink(file_path)
 
-    def test_filename_sanitization(self):
-        """Test that filenames with spaces/tabs are sanitized."""
-        with tempfile.NamedTemporaryFile(
-            mode='w', suffix='.txt', delete=False, prefix='test file '
-        ) as f:
-            f.write('content')
-            file_path = f.name
+    def test_filename_keeps_spaces_and_cyrillic(self):
+        """Test that the original file name is used without changes."""
+        name = 'Тестова книга. Частина 1.epub'
+        with tempfile.TemporaryDirectory() as directory:
+            file_path = os.path.join(directory, name)
+            with open(file_path, 'wb') as f:
+                f.write(b'content')
 
-        try:
             attachment = send.create_attachment(file_path)
-            # Spaces should be replaced with underscores
-            self.assertNotIn(' ', attachment['Filename'])
-        finally:
-            os.unlink(file_path)
+
+        self.assertEqual(attachment['Filename'], name)
+        self.assertEqual(attachment['ContentType'], 'application/epub+zip')
+
+    def test_content_type_suffix(self):
+        """Test that a ##type/subtype suffix overrides the content type."""
+        with tempfile.TemporaryDirectory() as directory:
+            file_path = os.path.join(directory, 'My book.epub')
+            with open(file_path, 'wb') as f:
+                f.write(b'content')
+
+            attachment = send.create_attachment(file_path + '##application/epub')
+
+        self.assertEqual(attachment['Filename'], 'My book.epub')
+        self.assertEqual(attachment['ContentType'], 'application/epub')
+
+    def test_hashes_without_content_type_stay_in_the_name(self):
+        """Test that ## without a MIME type is part of the file name."""
+        for name in ('notes ##1.txt', 'C## guide.txt'):
+            with self.subTest(name=name):
+                with tempfile.TemporaryDirectory() as directory:
+                    file_path = os.path.join(directory, name)
+                    with open(file_path, 'wb') as f:
+                        f.write(b'content')
+
+                    attachment = send.create_attachment(file_path)
+
+                self.assertEqual(attachment['Filename'], name)
+                self.assertEqual(attachment['ContentType'], 'text/plain')
 
     # def test_nonexistent_file(self):
     #     """Test that nonexistent file causes exit."""
@@ -441,10 +465,10 @@ class TestSendEmailWithEchoServer(unittest.TestCase):
         self.assertEqual(msg["To"][0]["Email"], "recipient@example.com")
         self.assertEqual(msg["Subject"], "Test Subject")
         self.assertEqual(msg["TextPart"], "Test body content")
-        self.assertNotIn("InlinedAttachments", msg)
+        self.assertNotIn("Attachments", msg)
 
     def test_send_email_with_attachment_payload_captured(self):
-        """send_email with files includes InlinedAttachments in payload."""
+        """send_email with files includes Attachments in payload."""
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".txt", delete=False
         ) as f:
@@ -460,8 +484,8 @@ class TestSendEmailWithEchoServer(unittest.TestCase):
             )
             captured = self._get_last_request()
             msg = captured["body"]["Messages"][0]
-            self.assertIn("InlinedAttachments", msg)
-            atts = msg["InlinedAttachments"]
+            self.assertNotIn("InlinedAttachments", msg)
+            atts = msg["Attachments"]
             self.assertEqual(len(atts), 1)
             self.assertEqual(atts[0]["ContentType"], "text/plain")
             self.assertTrue(atts[0]["Filename"].endswith(".txt"))

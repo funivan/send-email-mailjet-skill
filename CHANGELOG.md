@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-01
+
+### Added
+- A `##type/subtype` suffix on a file path sets the MIME type of the attachment.
+
+### Fixed
+- Attachment names keep their spaces and tabs.
+- Files are sent as normal attachments, not as inline content.
+- The MIME type of `.epub` files is `application/epub+zip`.
+
 ## [2.0.0] - 2026-12-30
 
 ### Added

@@ -169,6 +169,14 @@ python3 <skill-dir>/scripts/send.py \
   --body "This email was sent using production credentials."
 ```
 
+## MIME Type
+
+The script finds the MIME type from the file extension. To set a different type, add `##type/subtype` to the file path. The suffix is not part of the attachment name. This also works in `MJ_FILES_N`.
+
+```bash
+python3 <skill-dir>/scripts/send.py --to test@example.com --files "path/to/My book.epub##application/epub"
+```
+
 ## Before and After Sending
 
 - Confirm the recipient and subject with the user before you send

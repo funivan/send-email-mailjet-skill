@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import re
 import sys
 import json
 import base64
@@ -8,7 +9,7 @@ import mimetypes
 import urllib.request
 import urllib.parse
 import urllib.error
-from typing import List, Optional, Sequence, Union
+from typing import List, Optional, Sequence, Tuple, Union
 
 
 MAILJET_API_URL = 'https://api.mailjet.com/v3.1/send'
@@ -16,7 +17,7 @@ MAILJET_API_KEYS_URL = 'https://app.mailjet.com/account/apikeys'
 
 # Register additional MIME types not in the standard library
 mimetypes.add_type('text/markdown', '.md')
-mimetypes.add_type('application/epub', '.epub')
+mimetypes.add_type('application/epub+zip', '.epub')
 mimetypes.add_type('application/x-fictionbook+xml', '.fb2')
 
 
@@ -65,24 +66,28 @@ def get_content_type(file_path: str) -> str:
     return content_type
 
 
-def create_attachment(file_path: str) -> dict:
-    """Create an attachment dict from a file path."""
+def split_content_type(file_spec: str) -> Tuple[str, Optional[str]]:
+    """Split 'path##type/subtype' into the path and the content type."""
+    file_path, separator, content_type = file_spec.rpartition('##')
+    if separator and re.fullmatch(r'[\w.+-]+/[\w.+-]+', content_type):
+        return file_path, content_type
+    return file_spec, None
+
+
+def create_attachment(file_spec: str) -> dict:
+    """Create an attachment dict from 'path' or 'path##type/subtype'."""
+    file_path, content_type = split_content_type(file_spec)
     if not os.path.exists(file_path):
         print(f"Error: File '{file_path}' does not exist", file=sys.stderr)
         sys.exit(1)
 
-    original_name = os.path.basename(file_path)
-    # Sanitize filename by replacing spaces and tabs with underscores
-    sanitized_name = original_name.replace(' ', '_').replace('\t', '_')
-    content_type = get_content_type(file_path)
     with open(file_path, 'rb') as f:
         file_content = f.read()
     base64_content = base64.b64encode(file_content).decode('ascii')
 
     attachment = {
-        "ContentType": content_type,
-        "Filename": sanitized_name,
-        "ContentID": sanitized_name,
+        "ContentType": content_type or get_content_type(file_path),
+        "Filename": os.path.basename(file_path),
         "Base64Content": base64_content
     }
 
@@ -130,7 +135,7 @@ def send_email(
             for file_path in files:
                 attachment = create_attachment(file_path)
                 attachments.append(attachment)
-            message["InlinedAttachments"] = attachments
+            message["Attachments"] = attachments
 
         json_payload = {"Messages": [message]}
 
@@ -211,7 +216,7 @@ Examples:
         '--files',
         type=str,
         nargs='*',
-        help='File paths to attach'
+        help='File paths to attach, each with an optional ##type/subtype suffix'
     )
     parser.add_argument(
         '--env',
