@@ -90,6 +90,16 @@ MJ_FILES_3=/path/to/file3.txt
 
 Files will be attached in the order of their numbering in all email sends, unless overridden by command-line arguments.
 
+### Setting the MIME type
+
+The MIME type comes from the file extension. To set a different type, add `##type/subtype` to the file path, on the command line or in `MJ_FILES_N`:
+
+```bash
+MJ_FILES_1=/path/to/book.epub##application/epub
+```
+
+The attachment name does not include the suffix.
+
 ## Development
 
 ### Running tests in containers

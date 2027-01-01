@@ -237,6 +237,32 @@ class TestCreateAttachment(unittest.TestCase):
         self.assertEqual(attachment['Filename'], name)
         self.assertEqual(attachment['ContentType'], 'application/epub+zip')
 
+    def test_content_type_suffix(self):
+        """Test that a ##type/subtype suffix overrides the content type."""
+        with tempfile.TemporaryDirectory() as directory:
+            file_path = os.path.join(directory, 'My book.epub')
+            with open(file_path, 'wb') as f:
+                f.write(b'content')
+
+            attachment = send.create_attachment(file_path + '##application/epub')
+
+        self.assertEqual(attachment['Filename'], 'My book.epub')
+        self.assertEqual(attachment['ContentType'], 'application/epub')
+
+    def test_hashes_without_content_type_stay_in_the_name(self):
+        """Test that ## without a MIME type is part of the file name."""
+        for name in ('notes ##1.txt', 'C## guide.txt'):
+            with self.subTest(name=name):
+                with tempfile.TemporaryDirectory() as directory:
+                    file_path = os.path.join(directory, name)
+                    with open(file_path, 'wb') as f:
+                        f.write(b'content')
+
+                    attachment = send.create_attachment(file_path)
+
+                self.assertEqual(attachment['Filename'], name)
+                self.assertEqual(attachment['ContentType'], 'text/plain')
+
     # def test_nonexistent_file(self):
     #     """Test that nonexistent file causes exit."""
     #     with self.assertRaises(SystemExit) as cm:

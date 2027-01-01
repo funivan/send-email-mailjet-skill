@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 
-## [2.0.1] - 2027-01-01
+## [2.1.0] - 2027-01-01
+
+### Added
+- A `##type/subtype` suffix on a file path sets the MIME type of the attachment.
 
 ### Fixed
 - Attachment names keep their spaces and tabs.
