@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2027-01-01
+
+### Fixed
+- Attachment names keep their spaces and tabs.
+- Files are sent as normal attachments, not as inline content.
+- The MIME type of `.epub` files is `application/epub+zip`.
+
 ## [2.0.0] - 2026-12-30
 
 ### Added

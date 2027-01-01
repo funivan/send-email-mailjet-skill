@@ -16,7 +16,7 @@ MAILJET_API_KEYS_URL = 'https://app.mailjet.com/account/apikeys'
 
 # Register additional MIME types not in the standard library
 mimetypes.add_type('text/markdown', '.md')
-mimetypes.add_type('application/epub', '.epub')
+mimetypes.add_type('application/epub+zip', '.epub')
 mimetypes.add_type('application/x-fictionbook+xml', '.fb2')
 
 
@@ -71,9 +71,6 @@ def create_attachment(file_path: str) -> dict:
         print(f"Error: File '{file_path}' does not exist", file=sys.stderr)
         sys.exit(1)
 
-    original_name = os.path.basename(file_path)
-    # Sanitize filename by replacing spaces and tabs with underscores
-    sanitized_name = original_name.replace(' ', '_').replace('\t', '_')
     content_type = get_content_type(file_path)
     with open(file_path, 'rb') as f:
         file_content = f.read()
@@ -81,8 +78,7 @@ def create_attachment(file_path: str) -> dict:
 
     attachment = {
         "ContentType": content_type,
-        "Filename": sanitized_name,
-        "ContentID": sanitized_name,
+        "Filename": os.path.basename(file_path),
         "Base64Content": base64_content
     }
 
@@ -130,7 +126,7 @@ def send_email(
             for file_path in files:
                 attachment = create_attachment(file_path)
                 attachments.append(attachment)
-            message["InlinedAttachments"] = attachments
+            message["Attachments"] = attachments
 
         json_payload = {"Messages": [message]}
 
