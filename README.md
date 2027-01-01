@@ -76,6 +76,10 @@ And specify just body in prompt:
 > Send email with body "This is a test email"
 
 
+### Attachment names
+
+An attachment keeps the name of the file, including spaces and non-Latin letters.
+
 ### Attaching files defined in env
 
 You can pre-configure file attachments using sequential `MJ_FILES_N` variables:
@@ -99,6 +103,12 @@ MJ_FILES_1=/path/to/book.epub##application/epub
 ```
 
 The attachment name does not include the suffix.
+
+On the command line, quote a path that has spaces:
+
+```bash
+python3 skills/send-email-via-mailjet/scripts/send.py --files "/path/to/My book.epub##application/epub"
+```
 
 ## Development
 
